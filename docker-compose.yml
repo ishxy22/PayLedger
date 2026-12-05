@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: payledger-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: payledger
+      POSTGRES_USER: payledger_user
+      POSTGRES_PASSWORD: payledger_pass
+    ports:
+      - "5433:5432"
+    volumes:
+      - payledger_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payledger_user -d payledger"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  payledger_pgdata:

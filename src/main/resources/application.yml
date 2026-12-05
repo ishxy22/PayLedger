@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: payledger
+  datasource:
+    url: jdbc:postgresql://localhost:5433/payledger
+    username: payledger_user
+    password: payledger_pass
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration

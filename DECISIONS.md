@@ -23,3 +23,8 @@ A running log of key engineering choices made while building PayLedger—what wa
 - **Chosen:** Append-only `ledger_entries` table **plus** a `balance_paise` column on `accounts` updated in the same transaction, audited by a reconciliation job.
 - **Rejected:** Only storing a mutable `balance` column (loses audit history) OR computing balances on every request via `SUM(ledger_entries)` (degrades to $O(N)$ latency as history grows).
 - **Why:** Gives $O(1)$ balance reads under load while maintaining an immutable financial audit trail verified continuously by reconciliation.
+
+### ADR-005: Flyway Migrations + `ddl-auto=validate` over `ddl-auto=update`
+- **Chosen:** Versioned SQL migrations via Flyway (`V1`, `V2`, ...) paired with `spring.jpa.hibernate.ddl-auto=validate`.
+- **Rejected:** Letting Hibernate auto-alter tables using `ddl-auto=update`.
+- **Why:** In a financial ledger, schema changes must be explicit, version-controlled, and strictly constrained (`CHECK`, `UNIQUE`, `FK`). Using `validate` guarantees the app fails fast at startup if any Java Entity drifts from the PostgreSQL schema, and `V2` ensures every fresh database or Testcontainer automatically starts with the `SYSTEM_FUNDING` account.
